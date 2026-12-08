@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ماجراجویی قطره کوچولو؛ راز چرخه آب</title>
+<style>
+:root{
+  --turq:#19c3c9; --sky:#7fd3ff; --lav:#b9a6ff; --coral:#ff8a7a; --sun:#ffe27a; --mint:#9ff0cf; --ink:#1d3557;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:'Vazirmatn','Vazir','IRANSans','Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;
+  color:var(--ink);background:linear-gradient(#9fe3ff,#e6fbff);overflow:hidden;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:4px solid #7a5cff;outline-offset:3px}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+/* ---------- top bar ---------- */
+#top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;position:relative;z-index:20;
+  background:rgba(255,255,255,.84);backdrop-filter:blur(10px);box-shadow:0 6px 22px rgba(30,100,160,.18);border-radius:0 0 28px 28px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:clamp(15px,1.8vw,22px);color:#0e88b4;white-space:nowrap}
+.logo{width:30px;height:38px}
+.prog{flex:1;max-width:620px;display:flex;align-items:flex-start;justify-content:center}
+.pnode{display:flex;flex-direction:column;align-items:center;gap:2px;width:66px}
+.pcircle{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#e8eef5;filter:grayscale(1);opacity:.7;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:.4s}
+.pnode.cur .pcircle{filter:none;opacity:1;background:#fff3b8;animation:pulse 1.6s infinite}
+.pnode.done .pcircle{filter:none;opacity:1;background:linear-gradient(135deg,#fff3b8,#ffd85a);border-color:#ffc928}
+.pstar{position:absolute;top:-12px;inset-inline-start:-9px;font-size:18px;animation:pop .5s}
+.plabel{font-size:12px;font-weight:800;color:#47739a}
+.plink{flex:1;height:8px;margin-top:18px;border-radius:99px;background:#dbe7f2;min-width:16px}
+.plink.on{background:linear-gradient(270deg,#ffd85a,#ff9fb0)}
+.tools{display:flex;align-items:center;gap:8px}
+.starcount{font-weight:900;font-size:clamp(14px,1.6vw,20px);background:#fff7cf;border:3px solid #ffd85a;border-radius:99px;padding:4px 14px;white-space:nowrap}
+.tool{width:42px;height:42px;border-radius:50%;background:#eaf6ff;font-size:20px;box-shadow:0 3px 0 #c5e3f5}
+.tool.small{width:auto;height:34px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:800;color:#5a5a8a;background:#f1ecff;box-shadow:0 3px 0 #d9d0f5}
+#foot{text-align:center;padding:6px 10px;font-weight:800;font-size:clamp(13px,1.4vw,17px);color:#2f6f94;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);position:relative;z-index:20;border-radius:22px 22px 0 0;box-shadow:0 -4px 16px rgba(30,100,160,.12)}
+
+/* ---------- stage / scenes ---------- */
+#stage{position:relative;overflow:hidden}
+.intro,.world,.final{position:absolute;inset:0}
+.scene{position:absolute;inset:0;overflow:hidden}
+.scene-svg{position:absolute;inset:0;width:100%;height:100%}
+.drift{animation:drift 14s ease-in-out infinite alternate}
+.drift.d2{animation-duration:19s;animation-direction:alternate-reverse}
+.drift.d3{animation-duration:23s}
+.wave{animation:wv 7s linear infinite}
+.wave.wv2{animation-duration:9s;animation-direction:reverse}
+.wave.wv3{animation-duration:12s}
+.spark{position:absolute;pointer-events:none;animation:twinkle 2.6s ease-in-out infinite;text-shadow:0 0 10px #fff}
+.bub{position:absolute;bottom:-40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.2) 60%,rgba(120,210,255,.35));border:2px solid rgba(255,255,255,.7);animation:bubUp 9s linear infinite;pointer-events:none}
+.rd{position:absolute;top:14%;width:9px;height:24px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;animation:fall 2.2s linear infinite;pointer-events:none}
+.puff{position:absolute;border-radius:50%;background:rgba(255,255,255,.8);filter:blur(2px);animation:puff 2.6s ease-out forwards;pointer-events:none;z-index:1}
+.glow{position:absolute;inset:0;background:radial-gradient(circle at 14% 10%,rgba(255,230,120,.95),transparent 45%);opacity:calc(.15 + var(--heat,0)*.85);pointer-events:none;mix-blend-mode:screen}
+.sun-btn{position:absolute;left:9%;top:3%;width:clamp(86px,min(12vw,20vh),170px);aspect-ratio:1;z-index:1;cursor:default;
+  filter:drop-shadow(0 0 calc(10px + var(--heat,0)*40px) rgba(255,210,60,.9))}
+.sun-btn svg{width:100%;height:100%;display:block;transform:scale(calc(1 + var(--heat,0)*.2))}
+.sun-btn.active{cursor:pointer;animation:floaty 1.6s ease-in-out infinite}
+.sun-btn.active::before{content:"";position:absolute;inset:-10%;border-radius:50%;border:5px dashed rgba(255,255,255,.95);animation:spin 8s linear infinite}
+.sun-btn.boing svg{animation:boing .5s}
+.rays{animation:spin 40s linear infinite;transform-origin:0 0}
+.rip{transform-box:fill-box;transform-origin:center;animation:ripple 4s ease-out infinite}
+.flow{animation:flow 1s linear infinite}
+
+/* ---------- world layout ---------- */
+.world-ui{position:absolute;inset:0;display:grid;grid-template-columns:minmax(170px,27%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.2vw;padding:2.2vh 2vw 1.6vh;align-items:end;pointer-events:none;z-index:3}
+.world-ui>*{pointer-events:auto}
+.char{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;min-height:0}
+.dwrap{width:clamp(130px,min(19vw,32vh),270px);animation:floaty 3.4s ease-in-out infinite;transition:opacity .3s}
+.dwrap.away{opacity:0}
+.dwrap.jump{animation:jump .9s ease}
+.drop-svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 12px 14px rgba(20,100,180,.28))}
+.bubble{background:#fff;border-radius:26px;padding:12px 18px;font-weight:800;font-size:clamp(15px,min(1.7vw,2.6vh),22px);line-height:1.8;text-align:center;box-shadow:0 8px 20px rgba(30,100,160,.2);position:relative;max-width:100%;border:3px solid #cfeeff}
+.bubble::after{content:"";position:absolute;bottom:-13px;left:50%;margin-left:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble.pop{animation:pop .45s}
+.card{align-self:end;max-height:100%;overflow:auto;background:rgba(255,255,255,.93);border-radius:34px;padding:clamp(14px,2.4vh,28px) clamp(16px,2.4vw,34px);
+  box-shadow:0 18px 50px rgba(30,90,160,.28),inset 0 0 0 4px rgba(255,255,255,.7);backdrop-filter:blur(6px)}
+.card.in{animation:cardIn .5s cubic-bezier(.2,1.3,.4,1)}
+.chip{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e8e0ff,#d4f6ff);color:#4a3fa8;padding:6px 16px;border-radius:99px;font-weight:900;font-size:clamp(14px,1.5vw,19px)}
+.q{margin:12px 0 14px;font-size:clamp(20px,min(2.5vw,3.8vh),34px);line-height:1.7;font-weight:900}
+.big{font-size:clamp(26px,min(3.6vw,5.4vh),48px);margin:10px 0;font-weight:900;line-height:1.5}
+.story{font-size:clamp(17px,min(1.9vw,3vh),26px);line-height:1.9;font-weight:600;margin:6px 0 16px}
+.sub{font-size:clamp(15px,min(1.6vw,2.6vh),21px);font-weight:700;color:#4d6a8a;margin:-6px 0 12px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-block;padding:14px 38px;border-radius:99px;font-weight:900;font-size:clamp(18px,min(2.2vw,3.4vh),28px);color:#fff;
+  background:linear-gradient(180deg,#ff9f8f,#ff7a68);box-shadow:0 7px 0 #d9533f,0 16px 26px rgba(255,100,80,.35);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 #d9533f,0 6px 10px rgba(255,100,80,.3)}
+.btn.xl{font-size:clamp(22px,min(3vw,4.4vh),38px);padding:16px 54px;background:linear-gradient(180deg,#34d8d8,#14aeb8);box-shadow:0 8px 0 #0b8791,0 18px 30px rgba(20,170,190,.4);animation:throb 1.8s ease-in-out infinite}
+.btn.xl:active{box-shadow:0 2px 0 #0b8791}
+
+/* options */
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:right;width:100%;min-height:clamp(58px,9vh,84px);padding:12px 18px;border-radius:26px;background:#fff;border:4px solid var(--c);
+  font-weight:800;font-size:clamp(17px,min(2.1vw,3.2vh),27px);line-height:1.6;box-shadow:0 6px 0 var(--c2);transition:transform .12s}
+.opt:hover:not(:disabled){transform:translateY(-3px)}
+.opt:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--c2)}
+.opt.c0{--c:#19c3c9;--c2:#0e9aa0}.opt.c1{--c:#9b87f5;--c2:#7762d6}.opt.c2{--c:#ff8a7a;--c2:#e0624f}
+.badge{flex:none;width:clamp(34px,3.4vw,46px);height:clamp(34px,3.4vw,46px);border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:900}
+.opt.good{background:#dcfbe9;border-color:#2fbf71;box-shadow:0 6px 0 #1d9a58}
+.opt.good .badge{background:#2fbf71}
+.opt.good::after{content:"✔";margin-inline-start:auto;font-size:1.3em;color:#1d9a58}
+.opt.bad{opacity:.45;background:#f6f2f2;animation:shake .5s}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:14px 18px;border-radius:22px;font-weight:700;font-size:clamp(16px,min(1.8vw,2.8vh),24px);line-height:1.9;animation:pop .4s}
+.fb[hidden]{display:none}
+.fb.good{background:#dcfbe9;border:3px solid #7fe0a8}
+.fb.hint{background:#fff6cf;border:3px solid #ffd85a}
+.meter{display:flex;gap:14px;font-size:clamp(30px,4vw,52px);margin:8px 0}
+.meter i{font-style:normal;filter:grayscale(1);opacity:.35;transition:.4s}
+.meter i.on{filter:none;opacity:1;transform:scale(1.2)}
+
+/* drag */
+.dragzone{position:relative;height:min(300px,40vh);border-radius:28px;background:linear-gradient(#e9f8ff,#f4eeff);overflow:hidden;border:3px dashed #bfe6ff;margin:6px 0 4px;touch-action:none}
+.big-cloud{position:absolute;top:4%;left:50%;width:min(52%,360px);aspect-ratio:200/110;transform:translateX(-50%);--f:0}
+.big-cloud svg{width:100%;height:100%;overflow:visible;opacity:calc(.35 + var(--f)*.65);transform:scale(calc(.8 + var(--f)*.3));transition:.5s;filter:drop-shadow(0 8px 12px rgba(100,120,200,.35))}
+.big-cloud .cc{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:clamp(20px,2.6vw,34px);color:#3b7fc4;padding-top:12%}
+.cface{opacity:0;transition:.5s}
+.big-cloud.done .cface{opacity:1}
+.big-cloud.done .cc{opacity:0}
+.mini-drop{position:absolute;width:clamp(44px,5.4vw,70px);aspect-ratio:60/76;touch-action:none;cursor:grab;z-index:2}
+.mini-drop span{display:block;width:100%;height:100%;animation:floaty 2.6s ease-in-out infinite}
+.mini-drop svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 6px rgba(20,100,180,.3))}
+.mini-drop.drag{cursor:grabbing;z-index:6}
+.mini-drop.gone{pointer-events:none}
+
+/* pictures */
+.dots{display:flex;gap:8px;margin:0 0 10px}
+.dots i{width:16px;height:16px;border-radius:50%;background:#dbe7f2;transition:.3s}
+.dots i.on{background:#ffd85a;transform:scale(1.2)}
+.hl{color:#e0624f}
+.pics{display:flex;gap:clamp(8px,1.6vw,22px);justify-content:center;flex-wrap:wrap}
+.pic{width:clamp(120px,min(17vw,26vh),210px);background:#fff;border-radius:24px;padding:8px;border:4px solid #e0e8f5;box-shadow:0 6px 0 #d2dcee;transition:transform .12s}
+.pic:hover{transform:translateY(-3px)}
+.pic svg{width:100%;height:auto;display:block;border-radius:16px}
+.pic .cap{font-weight:900;font-size:clamp(16px,1.8vw,24px);margin-top:6px;color:#9aa9c0}
+.pic.ok{border-color:#2fbf71;background:#dcfbe9;box-shadow:0 6px 0 #1d9a58;cursor:default}
+.pic.ok .cap{color:#1d9a58}
+.shake{animation:shake .5s}
+
+/* order puzzle */
+.slots{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,14px);margin:8px 0 14px;--cw:clamp(96px,min(14vw,19vh),170px)}
+.slot{width:var(--cw);aspect-ratio:140/158;border:4px dashed #c9bdff;border-radius:22px;display:grid;place-items:center;background:#f6f2ff;position:relative}
+.slot em{font-style:normal;font-size:clamp(28px,4vw,52px);font-weight:900;color:#d3c9fb}
+.slot.full{border-style:solid;border-color:#9b87f5;background:#fff}
+.slot.lock{border-color:#2fbf71;background:#dcfbe9}
+.arrow{width:0;height:0;border:clamp(8px,1vw,13px) solid transparent;border-right-color:#b9a6ff;border-left:0;flex:none}
+.pool{display:flex;gap:clamp(8px,1.4vw,18px);justify-content:center;flex-wrap:wrap;--cw:clamp(96px,min(14vw,19vh),170px)}
+.ocard{width:var(--cw);aspect-ratio:140/158;background:#fff;border-radius:20px;padding:5px;display:flex;flex-direction:column;align-items:center;gap:3px;border:3px solid #dfe7f5;box-shadow:0 5px 0 #cfd9ee;transition:transform .12s}
+.pool .ocard:hover{transform:translateY(-4px)}
+.slot .ocard{width:100%;height:100%;box-shadow:none;border:0;background:transparent}
+.ocard svg{width:100%;height:auto;display:block;border-radius:14px}
+.ocard b{font-size:clamp(13px,1.45vw,19px);font-weight:900;line-height:1.3;padding-bottom:3px}
+
+/* reward */
+.reward{text-align:center}
+.star-big{position:relative;width:clamp(120px,min(16vw,24vh),200px);margin:0 auto;animation:starIn .9s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 12px 18px rgba(255,170,0,.45))}
+.star-big svg{width:100%;display:block}
+.star-big span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,5vw,64px);padding-top:8%}
+.reward .actions{justify-content:center}
+
+/* intro */
+.intro-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,22px);padding:2vh 4vw;z-index:3;text-align:center}
+.title{margin:0;font-weight:900;line-height:1.35;font-size:clamp(30px,min(5.2vw,8vh),72px);color:#fff;text-shadow:0 5px 0 #0e9fb8,0 12px 22px rgba(10,90,150,.35);-webkit-text-stroke:2px #0e9fb8;paint-order:stroke fill}
+.title small{display:block;font-size:.62em;color:#fff7c2;text-shadow:0 4px 0 #e0884a,0 10px 18px rgba(150,80,20,.3);-webkit-text-stroke:2px #e0884a}
+.intro-ui .bubble{max-width:min(760px,92vw);font-size:clamp(17px,min(2.2vw,3.4vh),28px)}
+.intro-char{width:clamp(130px,min(22vw,28vh),260px);animation:floaty 3.2s ease-in-out infinite}
+.hello .armR{transform-box:fill-box;transform-origin:50% 100%;animation:waveR .5s ease-in-out infinite alternate}
+
+/* final */
+.final-ui{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,18px);padding:2vh 3vw 3vh;z-index:3}
+.fhead{display:flex;align-items:center;gap:clamp(10px,2vw,28px)}
+.fdrop{width:clamp(90px,min(12vw,17vh),150px);flex:none;animation:jump 1.4s ease infinite}
+.ftitle{margin:0;font-size:clamp(28px,min(4.6vw,7vh),62px);font-weight:900;color:#fff;line-height:1.4;text-shadow:0 5px 0 #7a5cff,0 12px 22px rgba(60,40,150,.35);-webkit-text-stroke:2px #7a5cff;paint-order:stroke fill}
+.fsub{margin:4px 0 0;font-size:clamp(17px,min(2.2vw,3.4vh),30px);font-weight:900;color:#3a2f8f;background:rgba(255,255,255,.8);padding:8px 18px;border-radius:99px;display:inline-block}
+.fstars{display:flex;gap:clamp(8px,2vw,28px);flex-wrap:wrap;justify-content:center}
+.fstar{width:clamp(78px,min(11vw,16vh),130px);text-align:center;font-weight:900;font-size:clamp(12px,1.3vw,17px);animation:starIn .8s both}
+.fstar .star-big{width:100%;animation:none}
+.fstar.off .star-big{filter:grayscale(1) opacity(.5)}
+.cyclebox{background:rgba(255,255,255,.55);border-radius:34px;padding:10px;box-shadow:0 14px 34px rgba(60,40,150,.25)}
+.cyclebox svg{display:block;width:min(760px,90vw);max-height:38vh;height:auto}
+
+/* teacher modal */
+#modal{position:fixed;inset:0;background:rgba(30,50,90,.55);display:grid;place-items:center;z-index:100;padding:2vh 2vw}
+#modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:30px;width:min(900px,100%);max-height:94vh;overflow:auto;padding:22px 28px 26px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35);user-select:text;-webkit-user-select:text}
+.mbox h2{margin:0 0 6px;font-size:28px}
+.mbox h3{margin:22px 0 10px;font-size:20px;color:#4a3fa8}
+.mclose{position:absolute;top:14px;inset-inline-start:14px;width:42px;height:42px;border-radius:50%;background:#ffe3df;font-size:20px;font-weight:900}
+.kpis{display:flex;gap:12px;flex-wrap:wrap}
+.kpi{flex:1;min-width:140px;background:#f1ecff;border-radius:20px;padding:12px 16px;text-align:center}
+.kpi b{display:block;font-size:26px}.kpi span{font-weight:700;color:#5a5a8a}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:#f3faff;margin-top:8px;flex-wrap:wrap;font-weight:700}
+.prow .nm{flex:1;min-width:150px}
+.st{font-weight:800;color:#7a8aa3}.st.ok{color:#1d9a58}.st.cur{color:#d98a00}
+.qa{border:3px solid #e6defd;border-radius:20px;padding:12px 16px;margin-top:10px;line-height:1.9;font-size:16px}
+.qa b{color:#4a3fa8}.qa .ans{color:#1d9a58;font-weight:900}
+.mact{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.mbtn{padding:10px 18px;border-radius:99px;background:#e6f7ff;font-weight:800;box-shadow:0 4px 0 #bfe3f5}
+.mbtn.danger{background:#ffe3df;box-shadow:0 4px 0 #f3b8b0}
+
+/* ---------- keyframes ---------- */
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes jump{0%,100%{transform:translateY(0)}30%{transform:translateY(-40px) scale(1.05)}60%{transform:translateY(0) scale(.97)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes cardIn{from{transform:translateY(24px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,200,60,.8)}50%{box-shadow:0 0 0 12px rgba(255,200,60,0)}}
+@keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+@keyframes wv{to{transform:translateX(-300px)}}
+@keyframes fall{0%{transform:translateY(0);opacity:0}10%{opacity:.9}100%{transform:translateY(74vh);opacity:.15}}
+@keyframes bubUp{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-75vh);opacity:0}}
+@keyframes puff{0%{transform:translateY(0) scale(.4);opacity:.9}100%{transform:translateY(-170px) scale(1.7);opacity:0}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes boing{0%{transform:scale(1)}40%{transform:scale(1.28) rotate(-6deg)}100%{transform:scale(1)}}
+@keyframes flow{to{stroke-dashoffset:-26}}
+@keyframes ripple{from{transform:scale(.6);opacity:.8}to{transform:scale(1.3);opacity:0}}
+@keyframes starIn{0%{transform:scale(0) rotate(-120deg);opacity:0}70%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes throb{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes waveR{from{transform:rotate(0)}to{transform:rotate(-35deg) translateY(-12px)}}
+@keyframes armUpL{from{transform:translateY(-34px) rotate(10deg)}to{transform:translateY(-44px) rotate(-14deg)}}
+@keyframes armUpR{from{transform:translateY(-34px) rotate(-10deg)}to{transform:translateY(-44px) rotate(14deg)}}
+
+/* ---------- droplet expressions ---------- */
+.ex{display:none}
+[data-expr=happy] .e-happy,[data-expr=surprised] .e-surprised,[data-expr=thinking] .e-thinking,[data-expr=celebrate] .e-celebrate{display:inline}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.arm{transform-box:fill-box;transform-origin:50% 100%}
+[data-expr=celebrate] .armL{animation:armUpL .35s ease-in-out infinite alternate}
+[data-expr=celebrate] .armR{animation:armUpR .35s ease-in-out infinite alternate}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .brand b{display:none}
+  .world-ui{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+  .char{flex-direction:row-reverse;align-items:center;justify-content:flex-end}
+  .dwrap{width:88px}
+  .bubble::after{display:none}
+  .card{align-self:stretch}
+  .pnode{width:54px}.plabel{font-size:11px}
+  .sun-btn{left:4%;top:2%}
+  .fhead{flex-direction:column;text-align:center}
+}
+@media (max-height:640px){ .plabel{display:none}.plink{margin-top:18px} }
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+</style>
+</head>
+<body>
+
+<!-- shared SVG definitions -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gSkyGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd8ff"/><stop offset=".6" stop-color="#d8f3ff"/><stop offset="1" stop-color="#fff3c4"/></linearGradient>
+    <linearGradient id="gOcean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fe0d6"/><stop offset="1" stop-color="#1aa5d6"/></linearGradient>
+    <linearGradient id="gSkyLav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3b2ff"/><stop offset=".55" stop-color="#ffd6ec"/><stop offset="1" stop-color="#cfeeff"/></linearGradient>
+    <linearGradient id="gSkyRain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9dbff2"/><stop offset=".6" stop-color="#d9d2ff"/><stop offset="1" stop-color="#f6e9ff"/></linearGradient>
+    <linearGradient id="gSkyLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe3ff"/><stop offset="1" stop-color="#e3fff2"/></linearGradient>
+    <linearGradient id="gHill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe0a0"/><stop offset="1" stop-color="#3cb878"/></linearGradient>
+    <linearGradient id="gHill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b2f2c0"/><stop offset="1" stop-color="#5acb8a"/></linearGradient>
+    <linearGradient id="gMount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe4bd"/><stop offset="1" stop-color="#4dae85"/></linearGradient>
+    <linearGradient id="gLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63e8e2"/><stop offset="1" stop-color="#2aa7e6"/></linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#ffc21f"/></linearGradient>
+    <radialGradient id="gDrop" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#d6f6ff"/><stop offset=".45" stop-color="#5cc8ff"/><stop offset="1" stop-color="#1b84ec"/></radialGradient>
+    <radialGradient id="gSun" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff6a8"/><stop offset="1" stop-color="#ffc83d"/></radialGradient>
+    <radialGradient id="gIce" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bfe6ff"/></radialGradient>
+    <symbol id="cloud" viewBox="0 0 200 110">
+      <g fill="#dbe9ff"><ellipse cx="100" cy="84" rx="86" ry="26"/></g>
+      <g fill="#fff"><ellipse cx="100" cy="78" rx="85" ry="28"/><circle cx="62" cy="58" r="34"/><circle cx="108" cy="46" r="42"/><circle cx="150" cy="64" r="28"/></g>
+    </symbol>
+    <symbol id="flake" viewBox="-10 -10 20 20"><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5"/></g></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 60 76" aria-hidden="true"><path d="M30 4 C30 4 6 34 6 50 C6 64 17 72 30 72 C43 72 54 64 54 50 C54 34 30 4 30 4Z" fill="url(#gDrop)"/><circle cx="22" cy="48" r="5" fill="#fff"/><circle cx="38" cy="48" r="5" fill="#fff"/><circle cx="23" cy="49" r="2.5" fill="#1d3557"/><circle cx="39" cy="49" r="2.5" fill="#1d3557"/><path d="M23 57 Q30 64 37 57" stroke="#1d3557" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      <b>قطره کوچولو</b>
+    </div>
+    <div id="prog" class="prog"></div>
+    <div class="tools">
+      <div id="starCount" class="starcount"></div>
+      <button id="sndBtn" class="tool" title="صدا" aria-label="صدا">🔊</button>
+      <button id="tchBtn" class="tool small" title="پنل معلم">معلم</button>
+    </div>
+  </header>
+  <main id="stage"></main>
+  <footer id="foot">طراح: نیلوفر حیدرنژاد</footer>
+</div>
+
+<div id="modal" hidden></div>
+<canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const FA=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const PAL=['#19c3c9','#7fd3ff','#b9a6ff','#ff8a7a','#ffe27a','#9ff0cf','#ff9fc4'];
+const state={screen:'intro',world:0,step:0,stars:[false,false,false,false],tries:[0,0,0,0]};
+const TM=[],INT=[];
+const later=(fn,ms)=>{const id=setTimeout(fn,ms);TM.push(id);return id;};
+function clearT(){TM.forEach(clearTimeout);INT.forEach(clearInterval);TM.length=0;INT.length=0;$$('.puff,.flyer').forEach(e=>e.remove());}
+
+/* ================= sound ================= */
+let muted=false,ac=null;
+const sfx={ok:[523,659,784],no:[392,330],star:[523,659,784,1047,1319],click:[660],pop:[[523],[659],[784]]};
+function tone(f,dur=.11){
+  if(muted)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    f.forEach((fr,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*dur;
+      o.type='sine';o.frequency.value=fr;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur*1.7);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur*1.9);
+    });
+  }catch(e){}
+}
+
+/* ================= confetti ================= */
+const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[],raf=0,dpr=1;
+function fit(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+addEventListener('resize',fit);fit();
+function confetti(n=120,x=innerWidth/2,y=innerHeight*.4,spread=1){
+  for(let i=0;i<n;i++){
+    const a=rnd(-Math.PI,0),s=rnd(4,13)*spread;
+    parts.push({x,y,vx:Math.cos(a)*s*rnd(.5,1.3),vy:Math.sin(a)*s-rnd(0,4),w:rnd(7,13),h:rnd(5,10),r:rnd(0,6.28),vr:rnd(-.3,.3),c:PAL[i%PAL.length],life:rnd(90,170),shape:Math.random()<.3?'c':'r'});
+  }
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function confettiRain(n=30){
+  for(let i=0;i<n;i++)parts.push({x:rnd(0,innerWidth),y:-10,vx:rnd(-1.5,1.5),vy:rnd(1,4),w:rnd(7,13),h:rnd(5,10),r:rnd(0,6.28),vr:rnd(-.2,.2),c:PAL[i%PAL.length],life:rnd(160,260),shape:Math.random()<.3?'c':'r'});
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+30);
+  for(const p of parts){
+    p.vy+=.26;p.vx*=.993;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life--;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.life/40);cx.fillStyle=p.c;
+    if(p.shape==='c'){cx.beginPath();cx.arc(0,0,p.w/2,0,6.3);cx.fill();}else cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    cx.restore();
+  }
+  raf=parts.length?requestAnimationFrame(tick):0;
+  if(!raf)cx.clearRect(0,0,innerWidth,innerHeight);
+}
+
+/* ================= droplet character ================= */
+function dropletSVG(cls=''){return `
+<svg viewBox="0 0 200 250" class="drop-svg ${cls}" data-expr="happy" aria-hidden="true">
+  <ellipse cx="100" cy="238" rx="52" ry="8" fill="#0d4a7a" opacity=".13"/>
+  <g class="arm armL"><ellipse cx="34" cy="172" rx="14" ry="23" fill="url(#gDrop)" transform="rotate(25 34 172)"/></g>
+  <g class="arm armR"><ellipse cx="166" cy="172" rx="14" ry="23" fill="url(#gDrop)" transform="rotate(-25 166 172)"/></g>
+  <path d="M100 14C100 14 26 100 26 152C26 197 58 228 100 228C142 228 174 197 174 152C174 100 100 14 100 14Z" fill="url(#gDrop)"/>
+  <path d="M58 150C58 128 70 108 84 92" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".55"/>
+  <circle cx="66" cy="178" r="9" fill="#ff8fa3" opacity=".55"/><circle cx="134" cy="178" r="9" fill="#ff8fa3" opacity=".55"/>
+  <g class="ex e-happy">
+    <g class="blink"><ellipse cx="76" cy="146" rx="17" ry="20" fill="#fff"/><ellipse cx="124" cy="146" rx="17" ry="20" fill="#fff"/>
+      <circle cx="78" cy="150" r="11" fill="#1d3557"/><circle cx="122" cy="150" r="11" fill="#1d3557"/>
+      <circle cx="82" cy="145" r="4.5" fill="#fff"/><circle cx="126" cy="145" r="4.5" fill="#fff"/></g>
+    <path d="M84 178Q100 196 116 178" stroke="#1d3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <g class="ex e-surprised">
+    <g class="blink"><circle cx="76" cy="144" r="21" fill="#fff"/><circle cx="124" cy="144" r="21" fill="#fff"/>
+      <circle cx="76" cy="146" r="9" fill="#1d3557"/><circle cx="124" cy="146" r="9" fill="#1d3557"/>
+      <circle cx="79" cy="142" r="3.5" fill="#fff"/><circle cx="127" cy="142" r="3.5" fill="#fff"/></g>
+    <path d="M56 112Q76 98 94 110M106 110Q124 98 144 112" stroke="#1d3557" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="100" cy="190" rx="10" ry="13" fill="#ff7a8a" stroke="#1d3557" stroke-width="4"/>
+  </g>
+  <g class="ex e-thinking">
+    <g class="blink"><ellipse cx="76" cy="146" rx="17" ry="20" fill="#fff"/><ellipse cx="124" cy="146" rx="17" ry="20" fill="#fff"/>
+      <circle cx="82" cy="139" r="10" fill="#1d3557"/><circle cx="130" cy="139" r="10" fill="#1d3557"/>
+      <circle cx="85" cy="135" r="4" fill="#fff"/><circle cx="133" cy="135" r="4" fill="#fff"/></g>
+    <path d="M60 118Q76 110 92 118M108 124Q124 118 140 128" stroke="#1d3557" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M88 186Q100 178 114 188" stroke="#1d3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="166" cy="62" r="5" fill="#fff"/><circle cx="178" cy="44" r="7" fill="#fff"/>
+    <text x="176" y="24" font-size="34" font-weight="900" fill="#ff8a7a" text-anchor="middle">؟</text>
+  </g>
+  <g class="ex e-celebrate">
+    <path d="M62 152Q76 132 90 152M110 152Q124 132 138 152" stroke="#1d3557" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M76 174Q100 214 124 174Z" fill="#ff7a8a" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M24 56l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd84d"/>
+    <path d="M174 76l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd84d"/>
+  </g>
+</svg>`;}
+function setExpr(e){$$('.drop-svg').forEach(s=>s.dataset.expr=e);}
+function say(text,expr){
+  const b=$('#bubble');
+  if(b){b.textContent=text;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}
+  if(expr){setExpr(expr);}
+  if(expr==='celebrate'){const d=$('#droplet');if(d){d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');}}
+}
+
+/* ================= scene helpers ================= */
+function wave(y,a,p,fill,op,cls){
+  let d=`M0 ${y} q ${p/4} ${-a} ${p/2} 0`;const n=Math.ceil(1800/(p/2));
+  for(let i=1;i<n;i++)d+=` t ${p/2} 0`;
+  d+=' V700 H0 Z';
+  return `<path class="wave ${cls}" d="${d}" fill="${fill}" opacity="${op}"/>`;
+}
+function flower(x,y,c){
+  let petals='';
+  for(let k=0;k<5;k++){const a=k*72*Math.PI/180;petals+=`<circle cx="${(Math.sin(a)*9).toFixed(1)}" cy="${(-Math.cos(a)*9).toFixed(1)}" r="7"/>`;}
+  return `<g transform="translate(${x} ${y})"><path d="M0 0V44" stroke="#3fae68" stroke-width="4" stroke-linecap="round"/><path d="M0 28q-14 -8 -18 -18q14 0 18 18Z" fill="#5ed39a"/><g fill="${c}">${petals}</g><circle r="5.5" fill="#ffd84d"/></g>`;
+}
+function tree(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-8" y="0" width="16" height="50" rx="6" fill="#a9794f"/><circle cx="0" cy="-14" r="34" fill="#4fc38a"/><circle cx="-22" cy="6" r="24" fill="#5ed39a"/><circle cx="22" cy="6" r="24" fill="#43b57e"/></g>`;}
+function umbrella(x,y,s,c){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-52 0A52 52 0 0 1 52 0Q39 -9 26 0Q13 -9 0 0Q-13 -9 -26 0Q-39 -9 -52 0Z" fill="${c}"/><path d="M0 -52V-60" stroke="#7a5a7a" stroke-width="5" stroke-linecap="round"/><path d="M0 0V56q0 15 -15 15" stroke="#7a5a7a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-26 0Q-30 -30 -4 -50M26 0Q30 -30 4 -50" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/></g>`;}
+const cloudUse=(x,y,w,cls='',op=1)=>`<g class="drift ${cls}"><use href="#cloud" x="${x}" y="${y}" width="${w}" height="${(w*.55).toFixed(0)}" opacity="${op}"/></g>`;
+
+function sparkles(sc,n){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='spark';s.textContent='✦';s.style.cssText=`left:${rnd(2,98)}%;top:${rnd(2,72)}%;font-size:${rnd(12,30)}px;animation-delay:${rnd(0,3)}s;color:${i%3?'#fff':'#ffe27a'}`;sc.appendChild(s);}}
+function bubbles(sc,n){for(let i=0;i<n;i++){const b=document.createElement('span');b.className='bub';const z=rnd(14,40);b.style.cssText=`left:${rnd(2,96)}%;width:${z}px;height:${z}px;animation-delay:${rnd(0,9)}s;animation-duration:${rnd(7,13)}s`;sc.appendChild(b);}}
+function rainDrops(sc,n){for(let i=0;i<n;i++){const d=document.createElement('span');d.className='rd';d.style.cssText=`left:${rnd(4,96)}%;background:${PAL[i%PAL.length]};animation-delay:${rnd(0,2.2)}s;animation-duration:${rnd(1.6,2.6)}s`;sc.appendChild(d);}}
+function puffAt(lp,tp,size){const sc=$('.scene');if(!sc)return;const p=document.createElement('span');p.className='puff';p.style.cssText=`left:${lp}%;top:${tp}%;width:${size}px;height:${size}px`;sc.appendChild(p);setTimeout(()=>p.remove(),2800);}
+
+/* ================= scenes ================= */
+function sunSVG(){
+  let r='';for(let k=0;k<12;k++)r+=`<rect x="-7" y="-114" width="14" height="40" rx="7" fill="#ffc83d" transform="rotate(${k*30})"/>`;
+  return `<svg viewBox="-130 -130 260 260"><g class="rays">${r}</g><circle r="66" fill="url(#gSun)"/>
+    <circle cx="-22" cy="-8" r="7" fill="#7a4a1d"/><circle cx="22" cy="-8" r="7" fill="#7a4a1d"/>
+    <circle cx="-23" cy="-10" r="2.5" fill="#fff"/><circle cx="21" cy="-10" r="2.5" fill="#fff"/>
+    <path d="M-26 14Q0 42 26 14" stroke="#7a4a1d" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="-40" cy="14" r="9" fill="#ff9a7a" opacity=".6"/><circle cx="40" cy="14" r="9" fill="#ff9a7a" opacity=".6"/></svg>`;
+}
+function scene1(withSun=true){
+  let fl='';[['#ff8a7a',60],['#ffe27a',120],['#ff9fc4',185],['#b9a6ff',250]].forEach(([c,x],i)=>fl+=flower(x,600-(i%2)*14,c));
+  let fr='';[['#ff9fc4',1010],['#ffe27a',1080],['#ff8a7a',1140]].forEach(([c,x],i)=>fr+=flower(x,610-(i%2)*12,c));
+  let gl='';for(let i=0;i<14;i++)gl+=`<path class="spark" style="animation-delay:${(i*.37).toFixed(2)}s;transform-box:fill-box;transform-origin:center" d="M${rnd(40,1160).toFixed(0)} ${rnd(430,650).toFixed(0)}l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff" opacity=".8"/>`;
+  return `<div class="scene sc1">
+  <svg class="scene-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+    <rect width="1200" height="700" fill="url(#gSkyGold)"/>
+    ${cloudUse(780,90,230,'d1',.95)}${cloudUse(380,170,160,'d2',.85)}${cloudUse(1000,230,130,'d3',.8)}
+    <rect y="400" width="1200" height="300" fill="url(#gOcean)"/>
+    ${wave(410,14,300,'#8ff5ea',.55,'wv1')}${wave(452,18,300,'#37cfd8',.6,'wv2')}${wave(505,20,300,'#1ea9d9',.7,'wv3')}
+    ${gl}
+    <ellipse cx="150" cy="670" rx="230" ry="62" fill="#ffe9b0"/><ellipse cx="1090" cy="675" rx="200" ry="58" fill="#ffe9b0"/>
+    ${fl}${fr}
+  </svg>
+  <div class="glow"></div>
+  ${withSun?`<button class="sun-btn" id="sunBtn" aria-label="خورشید">${sunSVG()}</button>`:''}
+  </div>`;
+}
+function scene2(){
+  const rb=['#ff9aa8','#ffc27a','#fff09a','#9ff0cf','#9fd0ff','#c3adff'].map((c,i)=>`<circle cx="600" cy="700" r="${560-i*30}" fill="none" stroke="${c}" stroke-width="30" opacity=".55"/>`).join('');
+  return `<div class="scene sc2"><svg class="scene-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+    <rect width="1200" height="700" fill="url(#gSkyLav)"/>${rb}
+    ${cloudUse(60,110,220,'d1')}${cloudUse(880,60,260,'d2')}${cloudUse(480,30,180,'d3',.9)}${cloudUse(980,300,200,'d1',.9)}${cloudUse(140,330,170,'d3',.85)}
+    ${cloudUse(-60,560,360,'d2')}${cloudUse(250,590,380,'d1')}${cloudUse(620,570,400,'d3')}${cloudUse(960,580,340,'d2')}
+  </svg></div>`;
+}
+function scene3(){
+  let fl='';[['#ff8a7a',90],['#ffe27a',330],['#b9a6ff',770],['#ff9fc4',900],['#ffe27a',1120]].forEach(([c,x],i)=>fl+=flower(x,630-(i%2)*18,c));
+  return `<div class="scene sc3"><svg class="scene-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+    <rect width="1200" height="700" fill="url(#gSkyRain)"/>
+    ${cloudUse(100,20,330,'d1')}${cloudUse(480,0,300,'d2')}${cloudUse(820,26,340,'d3')}
+    <path d="M0 470L170 250L330 470Z" fill="#9ed3c4"/><path d="M220 470L440 200L660 470Z" fill="url(#gMount)"/><path d="M560 470L800 260L1040 470Z" fill="#8fd9b0"/><path d="M900 470L1080 280L1200 400V470Z" fill="#a7e6c6"/>
+    <path d="M0 520Q200 440 420 510T860 500T1200 480V700H0Z" fill="url(#gHill2)"/>
+    <path d="M0 600Q300 520 620 590T1200 570V700H0Z" fill="url(#gHill1)"/>
+    ${umbrella(150,560,.9,'#ff8a7a')}${umbrella(1050,545,1,'#ffd84d')}${umbrella(620,520,.7,'#b9a6ff')}${umbrella(380,590,.6,'#19c3c9')}
+    ${fl}
+  </svg></div>`;
+}
+function scene4(){
+  let fl='';[['#ff9fc4',60],['#ffe27a',150],['#b9a6ff',1060],['#ff8a7a',1140]].forEach(([c,x],i)=>fl+=flower(x,625-(i%2)*14,c));
+  return `<div class="scene sc4"><svg class="scene-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+    <rect width="1200" height="700" fill="url(#gSkyLake)"/>
+    ${cloudUse(120,60,200,'d1',.9)}${cloudUse(820,90,180,'d2',.85)}
+    <path d="M0 440L200 220L400 440Z" fill="#8fd9b0"/><path d="M300 460L560 170L820 460Z" fill="url(#gMount)"/><path d="M700 450L950 230L1200 450Z" fill="#7ccfa6"/>
+    <rect x="636" y="286" width="26" height="200" rx="13" fill="#e8fbff"/>
+    <path class="flow" d="M643 292V480M655 292V480" stroke="#9fe3ff" stroke-width="4" stroke-dasharray="14 12"/>
+    ${tree(120,440,1)}${tree(220,470,.8)}${tree(1010,440,1.05)}${tree(1120,470,.8)}
+    <ellipse cx="560" cy="570" rx="470" ry="110" fill="url(#gLake)"/>
+    <ellipse class="rip" cx="520" cy="560" rx="120" ry="26" fill="none" stroke="#fff" stroke-width="4"/>
+    <ellipse class="rip" style="animation-delay:2s" cx="700" cy="590" rx="100" ry="22" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M0 650Q300 610 600 650T1200 640V700H0Z" fill="url(#gHill1)"/>
+    ${fl}
+  </svg></div>`;
+}
+const SCENES=[()=>scene1(true),scene2,scene3,scene4];
+function decorate(i){
+  const sc=$('.scene');if(!sc)return;
+  if(i===0){sparkles(sc,8);bubbles(sc,6);}
+  if(i===1)sparkles(sc,26);
+  if(i===2)rainDrops(sc,34);
+  if(i===3){sparkles(sc,8);bubbles(sc,6);}
+}
+
+/* ================= picture illustrations ================= */
+const tear=(x,y,fill)=>`<path d="M${x} ${y}C${x} ${y} ${x-7} ${y+9} ${x-7} ${y+13}a7 7 0 0 0 14 0C${x+7} ${y+9} ${x} ${y} ${x} ${y}Z" fill="${fill}"/>`;
+const PIC={
+  rain:{name:'باران',hint:'باران قطره‌های آب است که از ابر می‌ریزد. دنبال قطره‌های آبی بگرد!',
+    svg:`<svg viewBox="0 0 160 130"><rect width="160" height="130" rx="18" fill="#a9d6ff"/><use href="#cloud" x="20" y="6" width="120" height="66"/>${[[40,80],[70,96],[100,80],[125,100],[55,108]].map(([x,y])=>tear(x,y,'#2f8fe8')).join('')}</svg>`},
+  snow:{name:'برف',hint:'برف سفید و نرم است و آرام آرام پایین می‌آید. دنبال دانه‌های سفید بگرد!',
+    svg:`<svg viewBox="0 0 160 130"><rect width="160" height="130" rx="18" fill="#9fb7f2"/><use href="#cloud" x="20" y="6" width="120" height="66"/>${[[36,88,22],[66,106,18],[96,86,24],[128,104,20],[52,120,14],[112,122,14]].map(([x,y,s])=>`<use href="#flake" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`).join('')}</svg>`},
+  hail:{name:'تگرگ',hint:'تگرگ دانه‌های گرد و یخیِ سفت است. دنبال گلوله‌های یخی بگرد!',
+    svg:`<svg viewBox="0 0 160 130"><rect width="160" height="130" rx="18" fill="#bfe8dc"/><use href="#cloud" x="20" y="6" width="120" height="66"/>${[[42,88,8],[72,106,9],[104,88,8],[130,108,9],[56,120,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gIce)" stroke="#6fb7e0" stroke-width="2"/><circle cx="${x-r/3}" cy="${y-r/3}" r="${r/4}" fill="#fff"/>`).join('')}</svg>`}
+};
+const ORD=[{k:'evap',n:'تبخیر'},{k:'cloud',n:'تشکیل ابر'},{k:'rain',n:'بارش'},{k:'lake',n:'جمع شدن آب'}];
+const ICO={
+  evap:`<svg viewBox="0 0 140 110"><rect width="140" height="110" rx="16" fill="url(#gSkyGold)"/><circle cx="112" cy="26" r="14" fill="url(#gSun)"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M112 26m0 -19v-6" stroke="#ffc83d" stroke-width="3" stroke-linecap="round" transform="rotate(${a} 112 26)"/>`).join('')}<path d="M0 82q17 -10 35 0t35 0t35 0t35 0V110H0Z" fill="url(#gOcean)"/><g stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".95"><path d="M36 76q-8 -9 0 -18q8 -9 0 -18"/><path d="M62 76q-8 -9 0 -18q8 -9 0 -18"/><path d="M88 76q-8 -9 0 -18q8 -9 0 -18"/></g></svg>`,
+  cloud:`<svg viewBox="0 0 140 110"><rect width="140" height="110" rx="16" fill="url(#gSkyLav)"/><use href="#cloud" x="16" y="14" width="108" height="59"/><g fill="#8fd3ff"><circle cx="48" cy="48" r="4"/><circle cx="68" cy="40" r="4"/><circle cx="88" cy="50" r="4"/><circle cx="104" cy="44" r="3.5"/><circle cx="58" cy="58" r="3.5"/></g><path d="M70 100V84M62 90l8 -8 8 8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg>`,
+  rain:`<svg viewBox="0 0 140 110"><rect width="140" height="110" rx="16" fill="url(#gSkyRain)"/><use href="#cloud" x="20" y="4" width="100" height="55"/><path d="M40 64l-5 14M60 68l-5 14M80 64l-5 14M100 68l-5 14" stroke="#3b9cf0" stroke-width="5" stroke-linecap="round"/><path d="M0 100Q70 80 140 100V110H0Z" fill="url(#gHill2)"/></svg>`,
+  lake:`<svg viewBox="0 0 140 110"><rect width="140" height="110" rx="16" fill="url(#gSkyLake)"/><path d="M0 80L35 34L70 80ZM50 80L95 24L140 80Z" fill="url(#gMount)"/><path d="M95 36v40" stroke="#e8fbff" stroke-width="7" stroke-linecap="round"/><ellipse cx="80" cy="92" rx="58" ry="16" fill="url(#gLake)"/><path d="M0 98Q40 90 70 100V110H0Z" fill="url(#gHill1)"/></svg>`
+};
+function starSVG(){return `<svg viewBox="0 0 100 96"><path d="M50 6L62 36L94 38L69 58L78 90L50 72L22 90L31 58L6 38L38 36Z" fill="url(#gGold)" stroke="#ffb400" stroke-width="5" stroke-linejoin="round"/><path d="M40 30L50 14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>`;}
+
+/* ================= game data ================= */
+const WORLDS=[
+{key:'evap',name:'سرزمین خورشید',emoji:'☀️',short:'تبخیر',topic:'تبخیر',
+ story:'قطره کوچولو در یک دریای آفتابی است. یکی از چهار نماد گم‌شده اینجا پنهان شده است!',
+ hello:'اینجا چقدر آفتابی است! کمکم می‌کنی؟',
+ obj:'دانش‌آموز بداند گرمای خورشید باعث می‌شود آب به بخار تبدیل شود و بالا برود (تبخیر).',
+ activity:'لمس خورشید (۳ بار) ← سؤال ← انیمیشن بالا رفتن قطره',
+ q:'خورشید آب دریا را گرم می‌کند. چه اتفاقی می‌افتد؟',
+ opts:[{t:'آب به بخار تبدیل می‌شود.',ok:true},
+       {t:'آب به یخ تبدیل می‌شود.',hint:'یخ وقتی درست می‌شود که هوا خیلی سرد باشد. ولی خورشید گرم است. دوباره فکر کن!'},
+       {t:'آب ناپدید می‌شود.',hint:'آب ناپدید نمی‌شود! فقط شکلش عوض می‌شود. یک جواب دیگر را امتحان کن.'}],
+ good:'آفرین! خورشید آب دریا را گرم می‌کند و آب کم‌کم به بخار تبدیل می‌شود. بخار آب سبک است و بالا می‌رود. به این کار «تبخیر» می‌گویند.',
+ star:'ستاره جادویی تبخیر',starSub:'خورشید آب را گرم کرد و بخار بالا رفت!'},
+{key:'cloud',name:'شهر ابرهای پنبه‌ای',emoji:'☁️',short:'تشکیل ابر',topic:'تشکیل ابر (میعان)',
+ story:'قطره کوچولو بالا آمده و به شهر ابرهای پنبه‌ای رسیده است. نماد دوم اینجا پنهان است!',
+ hello:'وای! چه ابرهای پنبه‌ای قشنگی!',
+ obj:'دانش‌آموز بداند بخار آب در آسمان سرد می‌شود، به قطره‌های کوچک آب تبدیل می‌شود و ابر می‌سازد (میعان).',
+ activity:'سؤال ← کشیدن و رها کردن ۵ قطره در ابر',
+ q:'وقتی بخار آب در آسمان سرد می‌شود، چه اتفاقی می‌افتد؟',
+ opts:[{t:'به قطره‌های کوچک آب تبدیل می‌شود.',ok:true},
+       {t:'به خاک تبدیل می‌شود.',hint:'خاک مال زمین است، نه آسمان! بخار آب وقتی سرد شود دوباره آب می‌شود.'},
+       {t:'ناپدید می‌شود.',hint:'بخار آب ناپدید نمی‌شود. وقتی سرد شود، شکلش عوض می‌شود. دوباره امتحان کن!'}],
+ good:'عالی! بخار آب در آسمان سرد می‌شود و به قطره‌های کوچک آب تبدیل می‌شود. این قطره‌ها کنار هم جمع می‌شوند و ابر می‌سازند. به این کار «میعان» می‌گویند.',
+ star:'ستاره جادویی ابر',starSub:'بخار آب سرد شد و ابر ساخته شد!'},
+{key:'rain',name:'سرزمین باران‌های رنگین',emoji:'🌧️',short:'بارش',topic:'بارش',
+ story:'ابرها پر از آب شده‌اند و باران‌های رنگین می‌بارند! نماد سوم اینجا پنهان است.',
+ hello:'وای! چه چترهای رنگی‌ای!',
+ obj:'دانش‌آموز بداند آب ابرها به شکل باران، برف یا تگرگ به زمین برمی‌گردد (بارش).',
+ activity:'سؤال ← شناخت تصویر باران، برف و تگرگ',
+ q:'آب ابرها چگونه به زمین برمی‌گردد؟',
+ opts:[{t:'به شکل باران، برف یا تگرگ',ok:true},
+       {t:'فقط به شکل بخار',hint:'بخار بالا می‌رود. اما وقتی ابر پر از آب شود، آب پایین می‌آید. یک جواب دیگر را امتحان کن!'},
+       {t:'به شکل نور خورشید',hint:'نور خورشید آب نیست! آب ابرها از آسمان می‌بارد. دوباره فکر کن.'}],
+ good:'آفرین! وقتی ابرها پر از آب می‌شوند، آب به شکل باران، برف یا تگرگ به زمین برمی‌گردد. به این کار «بارش» می‌گویند.',
+ star:'ستاره جادویی باران',starSub:'آب ابرها به زمین برگشت!'},
+{key:'lake',name:'دریاچه جادویی',emoji:'💧',short:'جمع‌شدن',topic:'جمع شدن آب',
+ story:'قطره کوچولو روی زمین است و می‌خواهد به خانه‌اش برگردد. آخرین نماد اینجا پنهان است!',
+ hello:'چه دریاچه قشنگی! می‌خواهم به آن برسم.',
+ obj:'دانش‌آموز بداند آب باران در دریاچه‌ها، رودخانه‌ها و دریاها جمع می‌شود و مراحل چرخه آب را به ترتیب بچیند.',
+ activity:'سؤال ← چیدن ۴ مرحله: تبخیر، تشکیل ابر، بارش، جمع شدن آب',
+ q:'آب باران پس از رسیدن به زمین ممکن است کجا جمع شود؟',
+ opts:[{t:'در دریاچه‌ها، رودخانه‌ها و دریاها',ok:true},
+       {t:'فقط روی ابرها',hint:'ابرها در آسمان هستند، ولی باران روی زمین می‌افتد. دوباره فکر کن!'},
+       {t:'داخل خورشید',hint:'خورشید خیلی داغ و دور است! آب باران روی زمین جمع می‌شود. یک جواب دیگر را امتحان کن.'}],
+ good:'درسته! آب باران روی زمین راه می‌افتد و در دریاچه‌ها، رودخانه‌ها و دریاها جمع می‌شود. بعد دوباره خورشید آن را گرم می‌کند و سفر از اول شروع می‌شود!',
+ star:'ستاره جادویی جمع شدن آب',starSub:'آب باران در دریاچه جمع شد!'}
+];
+const STEPS=[['intro','sun','quiz','rise','reward'],['intro','quiz','drag','reward'],['intro','quiz','pics','reward'],['intro','quiz','order','reward']];
+const W=()=>WORLDS[state.world];
+
+/* ================= UI plumbing ================= */
+function renderProgress(){
+  const cur=state.screen==='world'?state.world:-1;let h='';
+  WORLDS.forEach((w,i)=>{
+    if(i)h+=`<div class="plink ${state.stars[i-1]?'on':''}"></div>`;
+    h+=`<div class="pnode ${state.stars[i]?'done':''} ${i===cur?'cur':''}"><div class="pcircle">${w.emoji}${state.stars[i]?'<span class="pstar">⭐</span>':''}</div><div class="plabel">${w.short}</div></div>`;
+  });
+  $('#prog').innerHTML=h;
+  $('#starCount').textContent=`⭐ ${FA(state.stars.filter(Boolean).length)} از ${FA(4)}`;
+}
+function card(html){const c=$('#card');c.classList.remove('in');c.innerHTML=html;void c.offsetWidth;c.classList.add('in');c.scrollTop=0;}
+const chip=()=>`<div class="chip">${W().emoji} ${W().name}</div>`;
+function showGood(text,label='ادامه'){
+  const fb=$('#fb');fb.className='fb good';fb.hidden=false;fb.textContent='🌟 '+text;
+  $('#act').innerHTML=`<button class="btn" id="nx">${label}</button>`;
+  $('#nx').onclick=()=>{tone(sfx.click);next();};
+}
+function showHint(text){const fb=$('#fb');fb.className='fb hint';fb.hidden=false;fb.textContent='💡 '+text;fb.style.animation='none';void fb.offsetWidth;fb.style.animation='';}
+function runStep(){STEP[STEPS[state.world][state.step]]();}
+function next(){state.step++;runStep();}
+
+/* ================= screens ================= */
+function showIntro(){
+  clearT();state.screen='intro';
+  $('#stage').innerHTML=`<section class="intro">${scene1(false)}
+    <div class="intro-ui">
+      <h1 class="title">ماجراجویی قطره کوچولو<small>راز چرخه آب</small></h1>
+      <div class="bubble" id="bubble"></div>
+      <div class="intro-char hello">${dropletSVG()}</div>
+      <button class="btn xl" id="startBtn">شروع ماجراجویی</button>
+    </div></section>`;
+  const sc=$('.scene');sparkles(sc,14);bubbles(sc,10);
+  renderProgress();
+  say('سلام دخترهای دانشمند! من قطره کوچولو هستم. می‌خواهم یک سفر شگفت‌انگیز را آغاز کنم. اما برای کامل کردن سفرم به کمک شما نیاز دارم! آماده‌اید؟','happy');
+  $('#startBtn').onclick=()=>{tone(sfx.ok);startWorld(0);};
+}
+function startWorld(i){
+  clearT();state.screen='world';state.world=i;state.step=0;
+  $('#stage').innerHTML=`<section class="world">${SCENES[i]()}
+    <div class="world-ui"><div class="char"><div class="bubble" id="bubble"></div><div class="dwrap" id="droplet">${dropletSVG()}</div></div><div class="card" id="card"></div></div></section>`;
+  decorate(i);renderProgress();runStep();
+}
+function resetAll(){
+  state.stars=[false,false,false,false];state.tries=[0,0,0,0];
+  closeTeacher();showIntro();
+}
+
+/* ================= steps ================= */
+const STEP={};
+
+STEP.intro=function(){
+  const w=W();
+  card(`${chip()}<h2 class="big">${w.name}</h2><p class="story">${w.story}</p><div class="actions"><button class="btn" id="go">بزن بریم!</button></div>`);
+  say(w.hello,'happy');
+  $('#go').onclick=()=>{tone(sfx.click);next();};
+};
+
+STEP.sun=function(){
+  let taps=0;const sc=$('.scene'),sun=$('#sunBtn');
+  card(`${chip()}<h2 class="q">خورشید را ۳ بار لمس کن تا آب دریا گرم شود!</h2><div class="meter"><i>☀️</i><i>☀️</i><i>☀️</i></div>`);
+  say('بیا خورشید را بیدار کنیم! او را لمس کن.','happy');
+  sun.classList.add('active');
+  sun.onclick=()=>{
+    if(taps>=3||!sun.classList.contains('active'))return;
+    taps++;tone(sfx.pop[taps-1]);
+    $$('.meter i')[taps-1].classList.add('on');
+    sc.style.setProperty('--heat',taps/3);
+    sun.classList.remove('boing');void sun.offsetWidth;sun.classList.add('boing');
+    for(let k=0;k<3;k++)puffAt(rnd(20,80),rnd(50,62),rnd(24,50));
+    if(taps===3){
+      sun.classList.remove('active');
+      say('آب دریا گرم شد! نگاه کن، بخار دارد بالا می‌رود.','surprised');
+      for(let k=0;k<8;k++)later(()=>puffAt(rnd(15,85),rnd(48,64),rnd(30,60)),k*120);
+      later(()=>next(),2000);
+    }else say(taps===1?'آفرین! یک بار دیگر!':'عالی! فقط یک بار دیگر!','happy');
+  };
+};
+
+STEP.quiz=function(){
+  const w=W();
+  const opts=shuffle(w.opts);
+  card(`${chip()}<h2 class="q">${w.q}</h2>
+    <div class="opts">${opts.map((o,k)=>`<button class="opt c${k%3}" data-k="${k}"><span class="badge">${FA(k+1)}</span><span>${o.t}</span></button>`).join('')}</div>
+    <div class="fb" id="fb" hidden></div><div class="actions" id="act"></div>`);
+  say('خوب فکر کن! کدام جواب درست است؟','thinking');
+  $$('.opt').forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.k];
+    if(o.ok){
+      $$('.opt').forEach(x=>x.disabled=true);b.classList.add('good');
+      tone(sfx.ok);confetti(50,innerWidth*.5,innerHeight*.5,.8);
+      say('آفرین! جواب درست بود!','celebrate');
+      showGood(w.good);
+    }else{
+      state.tries[state.world]++;
+      b.classList.add('bad');b.disabled=true;tone(sfx.no);
+      showHint(o.hint);
+      say('نزدیک بود! دوباره فکر کن.','thinking');
+    }
+  });
+};
+
+STEP.rise=function(){
+  card(`${chip()}<h2 class="q">قطره کوچولو بخار شد و دارد بالا می‌رود! 🌫️</h2><p class="story">بخار آب سبک است، برای همین بالا و بالاتر می‌رود.</p>`);
+  say('ووو! دارم بالا می‌روم!','surprised');
+  const sc=$('.scene');$('#droplet').classList.add('away');
+  const f=document.createElement('div');f.className='flyer';f.innerHTML=dropletSVG();sc.appendChild(f);
+  void f.offsetWidth;
+  f.style.bottom='74%';f.style.transform='translateX(-50%) scale(.42) rotate(10deg)';
+  tone([392,523,659,784],.2);
+  INT.push(setInterval(()=>{
+    const sr=sc.getBoundingClientRect(),fr=f.getBoundingClientRect();
+    puffAt(((fr.left+fr.width/2-sr.left)/sr.width)*100,((fr.top+fr.height*.8-sr.top)/sr.height)*100,rnd(20,40));
+  },170));
+  later(()=>{f.style.opacity='0';$('#droplet').classList.remove('away');say('به آسمان رسیدم! بخار آب بالا رفت.','happy');},3600);
+  later(()=>next(),4900);
+};
+
+STEP.drag=function(){
+  const N=5;let n=0;
+  const spots=[[8,58],[26,68],[44,56],[62,68],[80,58]];
+  card(`${chip()}<h2 class="q">به ابر کمک کن کامل شود! قطره‌های کوچک را بکش و داخل ابر بینداز.</h2>
+    <div class="dragzone" id="dz">
+      <div class="big-cloud" id="bc"><svg viewBox="0 0 200 110"><use href="#cloud" width="200" height="110"/><g class="cface"><circle cx="82" cy="60" r="5.5" fill="#1d3557"/><circle cx="118" cy="60" r="5.5" fill="#1d3557"/><path d="M88 72Q100 84 112 72" stroke="#1d3557" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="72" cy="70" r="6" fill="#ff9fb0" opacity=".6"/><circle cx="128" cy="70" r="6" fill="#ff9fb0" opacity=".6"/></g></svg><div class="cc" id="cc">${FA(0)} / ${FA(N)}</div></div>
+      ${spots.map(([l,t],i)=>`<button class="mini-drop" style="left:${l}%;top:${t}%" aria-label="قطره"><span style="animation-delay:${i*.3}s"><svg viewBox="0 0 60 76"><path d="M30 4C30 4 6 34 6 50C6 64 17 72 30 72C43 72 54 64 54 50C54 34 30 4 30 4Z" fill="url(#gDrop)"/><circle cx="22" cy="48" r="5" fill="#fff"/><circle cx="38" cy="48" r="5" fill="#fff"/><circle cx="23" cy="49" r="2.5" fill="#1d3557"/><circle cx="39" cy="49" r="2.5" fill="#1d3557"/><path d="M23 57Q30 64 37 57" stroke="#1d3557" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></span></button>`).join('')}
+    </div>
+    <div class="fb" id="fb" hidden></div><div class="actions" id="act"></div>`);
+  say('قطره‌ها را بکش و داخل ابر بینداز!','happy');
+  const dz=$('#dz'),bc=$('#bc'),cc=$('#cc');
+  function finish(){
+    bc.classList.add('done');tone(sfx.ok);confetti(60,innerWidth*.45,innerHeight*.45,.9);
+    say('ابر کامل شد! چه ابر پنبه‌ای قشنگی!','celebrate');
+    later(()=>showGood('آفرین! قطره‌های کوچک کنار هم جمع شدند و ابر ساختند. ابر از خیلی خیلی قطره‌ی ریز آب درست شده است.'),700);
+  }
+  $$('.mini-drop',dz).forEach(d=>{
+    let sx=0,sy=0,dx=0,dy=0,moved=false,act=false;
+    const absorb=()=>{
+      if(d.dataset.done)return;d.dataset.done='1';d.classList.add('gone');
+      const dr=d.getBoundingClientRect(),cr=bc.getBoundingClientRect();
+      const tx=(cr.left+cr.width/2)-(dr.left+dr.width/2)+dx,ty=(cr.top+cr.height/2)-(dr.top+dr.height/2)+dy;
+      d.style.transition='transform .55s cubic-bezier(.5,0,.7,.4),opacity .55s';
+      d.style.transform=`translate(${tx}px,${ty}px) scale(.25)`;d.style.opacity='0';
+      n++;tone([600+n*90],.1);
+      bc.style.setProperty('--f',n/N);cc.textContent=`${FA(n)} / ${FA(N)}`;
+      if(n<N)say(n===N-1?'فقط یک قطره دیگر!':'آفرین! ابر دارد بزرگ می‌شود.','happy');
+      else finish();
+    };
+    d.addEventListener('pointerdown',e=>{
+      if(d.dataset.done)return;act=true;moved=false;sx=e.clientX;sy=e.clientY;dx=dy=0;
+      d.setPointerCapture(e.pointerId);d.classList.add('drag');d.style.transition='none';
+    });
+    d.addEventListener('pointermove',e=>{
+      if(!act)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;
+      d.style.transform=`translate(${dx}px,${dy}px) scale(1.12)`;
+    });
+    const end=()=>{
+      if(!act)return;act=false;d.classList.remove('drag');
+      const dr=d.getBoundingClientRect(),cr=bc.getBoundingClientRect(),px=dr.left+dr.width/2,py=dr.top+dr.height/2;
+      const inside=px>cr.left&&px<cr.right&&py>cr.top&&py<cr.bottom;
+      if(!moved||inside)absorb();
+      else{d.style.transition='transform .45s cubic-bezier(.3,1.5,.5,1)';d.style.transform='';dx=dy=0;say('تقریباً! قطره را داخل ابر بینداز.','thinking');}
+    };
+    d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
+    d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();absorb();}});
+  });
+};
+
+STEP.pics=function(){
+  const keys=['rain','snow','hail'],order=shuffle(keys),layout=shuffle(keys);let r=0,busy=false;
+  card(`${chip()}<h2 class="q" id="pq"></h2><div class="dots"><i></i><i></i><i></i></div>
+    <div class="pics">${layout.map(k=>`<button class="pic" data-k="${k}">${PIC[k].svg}<div class="cap" id="cap-${k}">؟</div></button>`).join('')}</div>
+    <div class="fb" id="fb" hidden></div><div class="actions" id="act"></div>`);
+  const setQ=()=>{
+    $('#pq').innerHTML=`کدام تصویر «<span class="hl">${PIC[order[r]].name}</span>» است؟`;
+    $$('.dots i').forEach((d,i)=>d.classList.toggle('on',i<r));
+  };
+  setQ();say('خوب نگاه کن و تصویر درست را پیدا کن!','thinking');
+  $$('.pic').forEach(b=>b.onclick=()=>{
+    if(busy||b.classList.contains('ok'))return;
+    const k=b.dataset.k;
+    if(k===order[r]){
+      b.classList.add('ok');$('#cap-'+k).textContent=PIC[k].name+' ✔';tone(sfx.ok);
+      $('#fb').hidden=true;r++;
+      if(r<3){setQ();say('آفرین! حالا تصویر بعدی.','happy');}
+      else{
+        busy=true;$$('.dots i').forEach(d=>d.classList.add('on'));
+        $('#pq').textContent='عالی! هر سه را درست پیدا کردی.';
+        say('همه را درست پیدا کردی!','celebrate');confetti(80,innerWidth*.5,innerHeight*.5,.9);
+        showGood('باران قطره‌های آب است. برف دانه‌های سفید و نرم است. تگرگ دانه‌های یخیِ سفت است. هر سه از ابر به زمین می‌آیند.');
+      }
+    }else{
+      state.tries[state.world]++;
+      b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone(sfx.no);
+      showHint(PIC[order[r]].hint);say('نزدیک بود! دوباره نگاه کن.','thinking');
+    }
+  });
+};
+
+STEP.order=function(){
+  const slots=[null,null,null,null],locked=[false,false,false,false];
+  let pool=shuffle(ORD.map(o=>o.k));
+  if(pool.join()===ORD.map(o=>o.k).join())pool.reverse();
+  let busy=false,wrongCount=0;
+  card(`${chip()}<h2 class="q">مراحل سفر قطره را به ترتیب بچین!</h2><p class="sub">اول کدام اتفاق می‌افتد؟ کارت‌ها را یکی‌یکی لمس کن.</p>
+    <div class="slots" id="slots"></div><div class="pool" id="pool"></div>
+    <div class="fb" id="fb" hidden></div><div class="actions" id="act"></div>`);
+  say('اول کدام اتفاق می‌افتد؟ فکر کن!','thinking');
+  const oc=(k,cls='')=>`<button class="ocard ${cls}" data-k="${k}">${ICO[k]}<b>${ORD.find(o=>o.k===k).n}</b></button>`;
+  function draw(){
+    $('#slots').innerHTML=slots.map((k,i)=>`${i?'<span class="arrow"></span>':''}<div class="slot ${k?'full':''} ${locked[i]?'lock':''}" data-i="${i}">${k?oc(k):`<em>${FA(i+1)}</em>`}</div>`).join('');
+    $('#pool').innerHTML=pool.map(k=>oc(k)).join('');
+    $$('#pool .ocard').forEach(b=>b.onclick=()=>place(b.dataset.k));
+    $$('#slots .ocard').forEach(b=>b.onclick=()=>{
+      const i=+b.closest('.slot').dataset.i;if(locked[i]||busy)return;
+      pool.push(slots[i]);slots[i]=null;tone(sfx.click);draw();
+    });
+  }
+  function place(k){
+    if(busy)return;const i=slots.indexOf(null);if(i<0)return;
+    slots[i]=k;pool=pool.filter(x=>x!==k);tone([500+i*90],.1);draw();
+    if(slots.every(Boolean)){busy=true;later(check,600);}
+  }
+  function check(){
+    const wrong=slots.map((k,i)=>k!==ORD[i].k);
+    if(!wrong.some(Boolean)){
+      locked.fill(true);draw();busy=true;tone(sfx.star,.12);
+      say('همه را درست چیدی! آفرین!','celebrate');confetti(100,innerWidth*.5,innerHeight*.5,1);
+      showGood('تبخیر ← تشکیل ابر ← بارش ← جمع شدن آب. این سفر دوباره و دوباره تکرار می‌شود. به آن «چرخه آب» می‌گویند!');
+    }else{
+      state.tries[state.world]++;wrongCount++;
+      wrong.forEach((w,i)=>{locked[i]=!w;});draw();
+      $$('#slots .slot').forEach((s,i)=>{if(wrong[i])s.classList.add('shake');});
+      tone(sfx.no);
+      showHint(wrongCount===1?'کارت‌های سبز در جای درست هستند. برای بقیه فکر کن: اول خورشید آب را گرم می‌کند.':'یادت باشد: خورشید آب را گرم می‌کند، بخار بالا می‌رود و ابر می‌سازد، باران می‌بارد و آب جمع می‌شود.');
+      say('بعضی کارت‌ها جایشان درست نیست. دوباره امتحان کن!','thinking');
+      later(()=>{
+        slots.forEach((k,i)=>{if(wrong[i]){pool.push(k);slots[i]=null;}});
+        busy=false;draw();
+      },1200);
+    }
+  }
+  draw();
+};
+
+STEP.reward=function(){
+  const w=W(),i=state.world;
+  state.stars[i]=true;renderProgress();
+  card(`<div class="reward"><div class="star-big">${starSVG()}<span>${w.emoji}</span></div>
+    <h2 class="big">${w.star}!</h2><p class="story">${w.starSub}</p>
+    <div class="actions"><button class="btn" id="nx">${i<3?'برویم سرزمین بعدی':'کشف راز سفر'}</button></div></div>`);
+  say('وای! یک نماد جادویی پیدا کردیم!','celebrate');
+  tone(sfx.star,.12);confetti(120,innerWidth*.5,innerHeight*.45,1.1);
+  $('#nx').onclick=()=>{tone(sfx.click);if(i<3)startWorld(i+1);else showFinal();};
+};
+
+/* ================= final ================= */
+function cycleSVG(){
+  const lbl=(x,y,t)=>`<g><rect x="${x-62}" y="${y-17}" width="124" height="34" rx="17" fill="#fff" opacity=".92"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#3a2f8f" style="font-family:inherit">${t}</text></g>`;
+  const d='M650 320C680 200 580 110 470 100C340 90 240 200 180 320C280 362 500 362 650 320Z';
+  let rays='';for(let a=0;a<360;a+=45)rays+=`<path d="M720 66m0 -52v-10" stroke="#ffc83d" stroke-width="5" stroke-linecap="round" transform="rotate(${a} 720 66)"/>`;
+  return `<svg viewBox="0 0 800 410" aria-label="چرخه آب">
+    <defs><clipPath id="cyclip"><rect width="800" height="410" rx="28"/></clipPath></defs>
+    <g clip-path="url(#cyclip)">
+      <rect width="800" height="410" fill="url(#gSkyGold)"/>
+      <circle cx="720" cy="66" r="34" fill="url(#gSun)"/>${rays}
+      <use href="#cloud" x="360" y="40" width="220" height="121"/>
+      <path d="M30 400L150 240L270 400Z" fill="url(#gMount)"/><path d="M0 400L90 300L180 400Z" fill="#7ccfa6"/>
+      <ellipse cx="190" cy="372" rx="130" ry="28" fill="url(#gLake)"/>
+      <path d="M560 332q20 -14 40 0t40 0t40 0t40 0t40 0t40 0V410H560Z" fill="url(#gOcean)"/>
+      <path id="cyc" d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>
+      <g><animateMotion dur="10s" repeatCount="indefinite" rotate="0"><mpath href="#cyc"/></animateMotion>
+        <path d="M0 -20C0 -20 -14 -3 -14 6C-14 15 -8 20 0 20C8 20 14 15 14 6C14 -3 0 -20 0 -20Z" fill="url(#gDrop)" stroke="#fff" stroke-width="2"/>
+        <circle cx="-5" cy="5" r="3" fill="#fff"/><circle cx="5" cy="5" r="3" fill="#fff"/><circle cx="-5" cy="6" r="1.5" fill="#1d3557"/><circle cx="5" cy="6" r="1.5" fill="#1d3557"/>
+        <path d="M-4 12Q0 16 4 12" stroke="#1d3557" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+    </g>
+    ${lbl(715,210,'۱. تبخیر')}${lbl(470,30,'۲. تشکیل ابر')}${lbl(130,170,'۳. بارش')}${lbl(410,385,'۴. جمع شدن آب')}
+  </svg>`;
+}
+function showFinal(){
+  clearT();state.screen='final';renderProgress();
+  $('#stage').innerHTML=`<section class="final">${scene2()}
+    <div class="final-ui">
+      <div class="fhead"><div class="fdrop">${dropletSVG()}</div><div><h1 class="ftitle">آفرین قهرمان چرخه آب!</h1><p class="fsub">تو توانستی راز سفر قطره کوچولو را کشف کنی!</p></div></div>
+      <div class="fstars">${WORLDS.map((w,i)=>`<div class="fstar ${state.stars[i]?'':'off'}" style="animation-delay:${i*.28}s"><div class="star-big">${starSVG()}<span>${w.emoji}</span></div>${w.star.replace('ستاره جادویی ','')}</div>`).join('')}</div>
+      <div class="cyclebox">${cycleSVG()}</div>
+      <button class="btn xl" id="again">شروع دوباره ماجراجویی</button>
+    </div></section>`;
+  sparkles($('.scene'),26);
+  setExpr('celebrate');
+  tone(sfx.star,.14);
+  for(let k=0;k<6;k++)later(()=>{confetti(90,rnd(.15,.85)*innerWidth,rnd(.25,.5)*innerHeight,1.1);tone([523+k*60],.1);},k*380);
+  INT.push(setInterval(()=>confettiRain(14),700));
+  $('#again').onclick=()=>{tone(sfx.click);resetAll();};
+}
+
+/* ================= teacher panel ================= */
+function openTeacher(){
+  const m=$('#modal');
+  const done=state.stars.filter(Boolean).length,tr=state.tries.reduce((a,b)=>a+b,0);
+  const status=i=>state.stars[i]?'<span class="st ok">✅ تکمیل شد</span>':(state.screen==='world'&&state.world===i?'<span class="st cur">▶️ در حال انجام</span>':'<span class="st">⏳ شروع نشده</span>');
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="پنل معلم">
+    <button class="mclose" id="mc" aria-label="بستن">✕</button>
+    <h2>پنل معلم 👩‍🏫</h2>
+    <h3>پیشرفت و امتیاز</h3>
+    <div class="kpis">
+      <div class="kpi"><b>${FA(done)} از ${FA(4)}</b><span>ستاره جمع‌شده</span></div>
+      <div class="kpi"><b>${FA(done*25)} از ${FA(100)}</b><span>امتیاز (هر مرحله ۲۵)</span></div>
+      <div class="kpi"><b>${FA(tr)}</b><span>تلاش دوباره (بدون کم شدن امتیاز)</span></div>
+    </div>
+    ${WORLDS.map((w,i)=>`<div class="prow"><span class="nm">${w.emoji} ${w.name}</span>${status(i)}<span>تلاش دوباره: ${FA(state.tries[i])}</span></div>`).join('')}
+    <h3>سؤال‌ها، پاسخ درست و هدف‌های آموزشی</h3>
+    ${WORLDS.map((w,i)=>`<div class="qa"><b>${w.emoji} ${w.name} — ${w.topic}</b><br>
+      سؤال: ${w.q}<br>پاسخ درست: <span class="ans">${w.opts.find(o=>o.ok).t}</span><br>
+      فعالیت: ${w.activity}<br>هدف آموزشی: ${w.obj}</div>`).join('')}
+    <h3>ابزارها</h3>
+    <div class="mact">
+      ${WORLDS.map((w,i)=>`<button class="mbtn" data-go="${i}">رفتن به ${w.emoji} ${w.short}</button>`).join('')}
+      <button class="mbtn danger" id="rs">ریست بازی</button>
+    </div></div>`;
+  m.hidden=false;
+  $('#mc').focus();
+}
+function closeTeacher(){$('#modal').hidden=true;$('#modal').innerHTML='';}
+$('#modal').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='modal'||t.closest('#mc')){closeTeacher();return;}
+  const g=t.closest('[data-go]');
+  if(g){const i=+g.dataset.go;closeTeacher();startWorld(i);return;}
+  const rs=t.closest('#rs');
+  if(rs){
+    if(rs.dataset.sure)resetAll();
+    else{rs.dataset.sure='1';rs.textContent='مطمئنی؟ دوباره لمس کن تا همه‌چیز پاک شود';}
+  }
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeTeacher();});
+$('#tchBtn').onclick=openTeacher;
+$('#sndBtn').onclick=()=>{muted=!muted;$('#sndBtn').textContent=muted?'🔇':'🔊';if(!muted)tone(sfx.click);};
+
+/* ================= go ================= */
+showIntro();
+</script>
+</body>
+</html>
